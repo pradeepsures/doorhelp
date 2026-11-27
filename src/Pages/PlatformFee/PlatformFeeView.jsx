@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate, useLocation, Link } from "react-router-dom";
 import { FiArrowLeft, FiEdit, FiTrash2 } from "react-icons/fi";
 import { getPlatformFeeById, deletePlatformFee } from "../../Services/platformFeeService";
 import { formatDate } from "../../utils/dateFormatter";
@@ -8,6 +8,8 @@ import toast from "react-hot-toast";
 const PlatformFeeView = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const listPath = location.state?.from || "/home/platform-fee";
   const [feeData, setFeeData] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -20,18 +22,18 @@ const PlatformFeeView = () => {
           setFeeData(res.data);
         } else {
           toast.error(res.message || "Failed to load platform fee details");
-          navigate("/home/platform-fee");
+          navigate(listPath);
         }
       } catch (err) {
         toast.error("Failed to fetch platform fee details");
-        navigate("/home/platform-fee");
+        navigate(listPath);
       } finally {
         setLoading(false);
       }
     };
 
     fetchDetails();
-  }, [id, navigate]);
+  }, [id, listPath, navigate]);
 
   const handleDelete = async () => {
     if (!window.confirm("Are you sure you want to delete this configuration?")) return;
@@ -40,7 +42,7 @@ const PlatformFeeView = () => {
       const res = await deletePlatformFee(id);
       if (res.success) {
         toast.success("Platform fee configuration deleted successfully");
-        navigate("/home/platform-fee");
+        navigate(listPath);
       } else {
         toast.error(res.message || "Failed to delete configuration");
       }

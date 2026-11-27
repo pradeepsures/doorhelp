@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useLocation, useParams, useNavigate } from "react-router-dom";
 import { FiArrowLeft } from "react-icons/fi";
 import { getUserById } from "../../Services/userService";
 import { formatDate } from "../../utils/dateFormatter";
@@ -11,6 +11,8 @@ const BASE_URL = import.meta.env.VITE_BASE_URL || "http://localhost:3000";
 export default function UserView() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const listPath = location.state?.from || "/home/user";
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -51,7 +53,7 @@ export default function UserView() {
       <div className="w-full">
         {/* Back Button */}
         <button
-          onClick={() => navigate("/home/user")}
+          onClick={() => navigate(listPath)}
           className="flex items-center gap-2 text-[#0D877F] hover:underline mb-6 font-semibold"
         >
           <FiArrowLeft size={18} /> Back to Users List

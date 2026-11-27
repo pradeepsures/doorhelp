@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate, useLocation, Link } from "react-router-dom";
 import {
   FiArrowLeft,
   FiEdit,
@@ -19,6 +19,8 @@ import toast from "react-hot-toast";
 const CouponView = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const listPath = location.state?.from || "/home/coupon";
   const [coupon, setCoupon] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
@@ -33,11 +35,11 @@ const CouponView = () => {
         setCoupon(res.data);
       } else {
         toast.error(res.message || "Failed to load coupon details");
-        navigate("/home/coupon");
+        navigate(listPath);
       }
     } catch (err) {
       toast.error("Failed to fetch coupon details");
-      navigate("/home/coupon");
+      navigate(listPath);
     } finally {
       setLoading(false);
     }
@@ -54,7 +56,7 @@ const CouponView = () => {
       const res = await deleteCoupon(id);
       if (res.success) {
         toast.success("Coupon deleted successfully");
-        navigate("/home/coupon");
+        navigate(listPath);
       } else {
         toast.error(res.message || "Failed to delete coupon");
       }

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate, useLocation, Link } from "react-router-dom";
 import { FiArrowLeft, FiEdit, FiTrash2, FiAward, FiUsers, FiInfo } from "react-icons/fi";
 import { getReferAndEarnById, deleteReferAndEarn } from "../../Services/referAndEarnService";
 import { formatDate } from "../../utils/dateFormatter";
@@ -8,6 +8,8 @@ import toast from "react-hot-toast";
 const ReferAndEarnView = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const listPath = location.state?.from || "/home/refer-and-earn";
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -20,18 +22,18 @@ const ReferAndEarnView = () => {
           setData(res.data);
         } else {
           toast.error(res.message || "Failed to load Refer & Earn details");
-          navigate("/home/refer-and-earn");
+          navigate(listPath);
         }
       } catch (err) {
         toast.error("Failed to fetch details");
-        navigate("/home/refer-and-earn");
+        navigate(listPath);
       } finally {
         setLoading(false);
       }
     };
 
     fetchDetails();
-  }, [id, navigate]);
+  }, [id, listPath, navigate]);
 
   const handleDelete = async () => {
     if (!window.confirm("Are you sure you want to delete this configuration?")) return;
@@ -40,7 +42,7 @@ const ReferAndEarnView = () => {
       const res = await deleteReferAndEarn(id);
       if (res.success) {
         toast.success("Refer & Earn configuration deleted successfully");
-        navigate("/home/refer-and-earn");
+        navigate(listPath);
       } else {
         toast.error(res.message || "Failed to delete configuration");
       }

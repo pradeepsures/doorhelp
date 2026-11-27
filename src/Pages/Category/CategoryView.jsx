@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { MdArrowBack } from "react-icons/md";
 import { getCategoryById } from "../../Services/categoryService";
 import { formatDateTime } from "../../utils/dateFormatter";
@@ -11,6 +11,8 @@ const BASE_URL = import.meta.env.VITE_BASE_URL || "http://localhost:3000";
 const CategoryView = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const listPath = location.state?.from || "/home/category";
   const [category, setCategory] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -26,7 +28,7 @@ const CategoryView = () => {
     } catch (error) {
       console.error("Error fetching category:", error);
       toast.error("Failed to load category details");
-      navigate("/home/category");
+      navigate(listPath);
     } finally {
       setLoading(false);
     }
@@ -38,7 +40,7 @@ const CategoryView = () => {
         {/* Back Button and Title */}
         <div className="flex items-center mb-6">
           <button
-            onClick={() => navigate("/home/category")}
+            onClick={() => navigate(listPath)}
             className="mr-4 p-2 bg-white rounded-full text-gray-600 hover:text-[#0D877F] shadow-sm hover:shadow transition border border-gray-100 focus:outline-none"
           >
             <MdArrowBack className="text-xl" />

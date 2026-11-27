@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   FiEdit,
   FiEye,
@@ -15,17 +15,20 @@ import { getCategories } from "../../Services/categoryService";
 import { exportToExcel } from "../../utils/exportToexcel";
 import { formatDate } from "../../utils/dateFormatter";
 import toast from "react-hot-toast";
+import Pagination from "../../compoents/Pagination";
+import useListPage from "../../hooks/useListPage";
 
 const BASE_URL = import.meta.env.VITE_BASE_URL || "http://localhost:3000";
 
 export default function SubcategoryList() {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [subcategories, setSubcategories] = useState([]);
   const [categories, setCategories] = useState([]); // For category filter
   const [loading, setLoading] = useState(true);
 
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useListPage();
   const [totalPages, setTotalPages] = useState(1);
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
@@ -305,12 +308,14 @@ export default function SubcategoryList() {
                             </button>
 
                             {openMenuId === row._id && (
-                              <ul className="absolute right-0 mt-2 w-44 bg-white border border-gray-100 rounded-lg shadow-xl text-sm z-50 overflow-hidden">
+                              <ul className="absolute right-0 bottom-full mb-2 w-44 bg-white border border-gray-100 rounded-lg shadow-xl text-sm z-50 overflow-hidden">
                                 <li>
                                   <button
                                     onClick={() => {
                                       setOpenMenuId(null);
-                                      navigate(`/home/subcategory/view/${row._id}`);
+                                      navigate(`/home/subcategory/view/${row._id}`, {
+                                        state: { from: `${location.pathname}${location.search}` },
+                                      });
                                     }}
                                     className="w-full px-4 py-2.5 hover:bg-[#0D877F]/10 flex items-center gap-3 text-[#0D877F] transition-colors font-medium"
                                   >
@@ -367,29 +372,7 @@ export default function SubcategoryList() {
 
           {/* Pagination */}
           {!loading && subcategories.length > 0 && (
-            <div className="px-6 py-4 border-t border-gray-100 bg-gray-50 flex justify-between items-center text-sm">
-              <div className="text-gray-500">
-                Page <span className="font-semibold text-gray-800">{page}</span> of <span className="font-semibold text-gray-800">{totalPages}</span>
-              </div>
-
-              <div className="flex gap-2">
-                <button
-                  disabled={page === 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="px-3 py-1.5 border border-gray-300 rounded text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm font-medium"
-                >
-                  Previous
-                </button>
-
-                <button
-                  disabled={page === totalPages}
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="px-3 py-1.5 border border-gray-300 rounded text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm font-medium"
-                >
-                  Next
-                </button>
-              </div>
-            </div>
+            <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
           )}
         </div>
       </div>

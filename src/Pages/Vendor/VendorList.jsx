@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   FiEye,
   FiSearch,
@@ -15,14 +15,17 @@ import { formatDate } from "../../utils/dateFormatter";
 import { exportToExcel } from "../../utils/exportToexcel";
 import WalletAdjustModal from "../../compoents/WalletAdjustModal";
 import toast from "react-hot-toast";
+import Pagination from "../../compoents/Pagination";
+import useListPage from "../../hooks/useListPage";
 
 const BASE_URL = import.meta.env.VITE_BASE_URL || "http://localhost:3000";
 
 export default function VendorList() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [vendors, setVendors] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useListPage();
   const [totalPages, setTotalPages] = useState(1);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
@@ -298,11 +301,13 @@ export default function VendorList() {
                                 <FiMoreVertical size={18} />
                               </button>
                               {openMenuId === row._id && (
-                                <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-100 py-1 z-50 text-left">
+                                <div className="absolute right-0 bottom-full mb-2 w-48 bg-white rounded-lg shadow-xl border border-gray-100 py-1 z-50 text-left">
                                   <button
                                     onClick={() => {
                                       setOpenMenuId(null);
-                                      navigate(`/home/vendor/view/${row._id}`);
+                                      navigate(`/home/vendor/view/${row._id}`, {
+                                        state: { from: `${location.pathname}${location.search}` },
+                                      });
                                     }}
                                     className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition w-full text-left font-medium"
                                   >
@@ -416,7 +421,11 @@ export default function VendorList() {
                             <FiCreditCard size={15} />
                           </button>
                           <button
-                            onClick={() => navigate(`/home/vendor/view/${row._id}`)}
+                            onClick={() =>
+                              navigate(`/home/vendor/view/${row._id}`, {
+                                state: { from: `${location.pathname}${location.search}` },
+                              })
+                            }
                             className="p-2 bg-gray-50 hover:bg-[#0D877F] hover:text-white rounded-full text-gray-600 transition shadow-sm border border-gray-200/50"
                             title="View Details"
                           >
@@ -443,29 +452,7 @@ export default function VendorList() {
           )}
 
           {/* Pagination */}
-          {!loading && totalPages > 1 && (
-            <div className="flex justify-between items-center px-6 py-4 border-t border-gray-100">
-              <span className="text-sm text-gray-600">
-                Page {page} of {totalPages}
-              </span>
-              <div className="flex gap-2">
-                <button
-                  disabled={page === 1}
-                  onClick={() => setPage((prev) => prev - 1)}
-                  className="px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 transition text-sm disabled:opacity-50"
-                >
-                  Previous
-                </button>
-                <button
-                  disabled={page === totalPages}
-                  onClick={() => setPage((prev) => prev + 1)}
-                  className="px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 transition text-sm disabled:opacity-50"
-                >
-                  Next
-                </button>
-              </div>
-            </div>
-          )}
+          {!loading && <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />}
         </div>
       </div>
 

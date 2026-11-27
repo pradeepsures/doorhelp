@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { FiEye, FiSearch, FiRefreshCw, FiUserPlus } from "react-icons/fi";
+import Pagination from "../../compoents/Pagination";
+import useListPage from "../../hooks/useListPage";
 import { getBookings, assignVendor, getAvailableVendors, updatePaymentStatusToPaid } from "../../Services/bookingService";
 import { getVendors } from "../../Services/vendorService";
 import { formatDate } from "../../utils/dateFormatter";
@@ -8,10 +10,11 @@ import toast from "react-hot-toast";
 
 export default function BookingList() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [bookings, setBookings] = useState([]);
   const [vendors, setVendors] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useListPage();
   const [totalPages, setTotalPages] = useState(1);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
@@ -280,7 +283,11 @@ export default function BookingList() {
                         </td>
                         <td className="px-6 py-4 text-center">
                           <button
-                            onClick={() => navigate(`/home/booking/view/${row._id}`)}
+                            onClick={() =>
+                              navigate(`/home/booking/view/${row._id}`, {
+                                state: { from: `${location.pathname}${location.search}` },
+                              })
+                            }
                             className="p-2 bg-gray-100 hover:bg-[#0D877F] hover:text-white rounded-full text-gray-600 transition-colors"
                             title="View Details"
                           >
@@ -381,7 +388,11 @@ export default function BookingList() {
 
                         {/* Action buttons */}
                         <button
-                          onClick={() => navigate(`/home/booking/view/${row._id}`)}
+                          onClick={() =>
+                            navigate(`/home/booking/view/${row._id}`, {
+                              state: { from: `${location.pathname}${location.search}` },
+                            })
+                          }
                           className="p-2.5 bg-gray-100 hover:bg-[#0D877F] hover:text-white rounded-full text-gray-600 transition-colors shadow-sm"
                           title="View Details"
                         >
@@ -396,29 +407,7 @@ export default function BookingList() {
           )}
 
           {/* Pagination */}
-          {!loading && totalPages > 1 && (
-            <div className="flex justify-between items-center px-6 py-4 border-t border-gray-100">
-              <span className="text-sm text-gray-600">
-                Page {page} of {totalPages}
-              </span>
-              <div className="flex gap-2">
-                <button
-                  disabled={page === 1}
-                  onClick={() => setPage((prev) => prev - 1)}
-                  className="px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 transition text-sm disabled:opacity-50 font-medium"
-                >
-                  Previous
-                </button>
-                <button
-                  disabled={page === totalPages}
-                  onClick={() => setPage((prev) => prev + 1)}
-                  className="px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 transition text-sm disabled:opacity-50 font-medium"
-                >
-                  Next
-                </button>
-              </div>
-            </div>
-          )}
+          {!loading && <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />}
         </div>
       </div>
 

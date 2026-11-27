@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useLocation, useParams, useNavigate } from "react-router-dom";
 import { FiArrowLeft, FiMapPin, FiCalendar, FiDollarSign, FiClock, FiUser, FiInfo } from "react-icons/fi";
 import { getBookingById, assignVendor, getAvailableVendors } from "../../Services/bookingService";
 import { getVendors } from "../../Services/vendorService";
@@ -12,6 +12,8 @@ const BACKEND_URL = import.meta.env.VITE_BASE_URL || "http://localhost:3000";
 export default function BookingView() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const listPath = location.state?.from || "/home/booking";
   const [booking, setBooking] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -89,7 +91,7 @@ export default function BookingView() {
       <div className="p-8 text-center text-red-600 font-medium">
         Booking not found.
         <br />
-        <button onClick={() => navigate("/home/booking")} className="mt-4 text-theme font-bold flex items-center gap-2 justify-center mx-auto">
+        <button onClick={() => navigate(listPath)} className="mt-4 text-theme font-bold flex items-center gap-2 justify-center mx-auto">
           <FiArrowLeft /> Back to bookings
         </button>
       </div>
@@ -122,7 +124,7 @@ export default function BookingView() {
       <div className="w-full">
         {/* Back Button */}
         <button
-          onClick={() => navigate("/home/booking")}
+          onClick={() => navigate(listPath)}
           className="flex items-center gap-2 text-gray-600 hover:text-[#0D877F] transition font-bold mb-6 text-sm"
         >
           <FiArrowLeft /> Back to Bookings

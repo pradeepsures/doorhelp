@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate, useLocation, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   ArrowLeft, 
@@ -33,6 +33,8 @@ const BASE_URL = import.meta.env.VITE_BASE_URL || "http://localhost:3000";
 export default function VendorView() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const listPath = location.state?.from || "/home/vendor";
   const [vendor, setVendor] = useState(null);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
@@ -130,7 +132,7 @@ export default function VendorView() {
           The requested vendor partner could not be loaded. They might have been removed.
         </p>
         <button 
-          onClick={() => navigate("/home/vendor")}
+          onClick={() => navigate(listPath)}
           className="mt-4 px-4 py-2 bg-[#0D877F] text-white rounded-xl text-xs font-semibold hover:bg-opacity-95 transition"
         >
           Back to Partners List
@@ -154,7 +156,7 @@ export default function VendorView() {
           </div>
           <div className="flex items-center gap-2">
             <button
-              onClick={() => navigate("/home/vendor")}
+              onClick={() => navigate(listPath)}
               className="p-1.5 bg-slate-50 rounded-lg text-slate-500 hover:text-[#0D877F] hover:bg-slate-100 border border-slate-200/50 transition-all focus:outline-none"
               title="Go Back"
             >

@@ -13,6 +13,8 @@ import { getLocalities, deleteLocality, updateLocality } from "../../Services/lo
 import { exportToExcel } from "../../utils/exportToexcel";
 import { formatDate } from "../../utils/dateFormatter";
 import toast from "react-hot-toast";
+import Pagination from "../../compoents/Pagination";
+import useListPage from "../../hooks/useListPage";
 
 export default function LocalityList() {
   const navigate = useNavigate();
@@ -20,7 +22,7 @@ export default function LocalityList() {
   const [localities, setLocalities] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useListPage();
   const [totalPages, setTotalPages] = useState(1);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
@@ -253,7 +255,7 @@ export default function LocalityList() {
                             </button>
 
                             {openMenuId === row._id && (
-                              <ul className="absolute right-0 mt-2 w-36 bg-white border border-gray-100 rounded-lg shadow-xl text-sm z-50 overflow-hidden text-left">
+                              <ul className="absolute right-0 bottom-full mb-2 w-36 bg-white border border-gray-100 rounded-lg shadow-xl text-sm z-50 overflow-hidden text-left">
                                 <li>
                                   <button
                                     onClick={() => {
@@ -291,29 +293,7 @@ export default function LocalityList() {
 
           {/* Pagination */}
           {!loading && localities.length > 0 && (
-            <div className="px-6 py-4 border-t border-gray-100 bg-gray-50 flex justify-between items-center text-sm">
-              <div className="text-gray-500">
-                Page <span className="font-semibold text-gray-800">{page}</span> of <span className="font-semibold text-gray-800">{totalPages}</span>
-              </div>
-
-              <div className="flex gap-2">
-                <button
-                  disabled={page === 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="px-3 py-1.5 border border-gray-300 rounded text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm font-medium cursor-pointer"
-                >
-                  Previous
-                </button>
-
-                <button
-                  disabled={page === totalPages}
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="px-3 py-1.5 border border-gray-300 rounded text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm font-medium cursor-pointer"
-                >
-                  Next
-                </button>
-              </div>
-            </div>
+            <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
           )}
         </div>
       </div>

@@ -194,7 +194,7 @@ export default function PlatformFeeList() {
                             </button>
 
                             {openMenuId === row._id && (
-                              <ul className="absolute right-0 mt-2 w-36 bg-white border border-gray-100 rounded-lg shadow-xl text-sm z-50 overflow-hidden text-left">
+                              <ul className="absolute right-0 bottom-full mb-2 w-36 bg-white border border-gray-100 rounded-lg shadow-xl text-sm z-50 overflow-hidden text-left">
                                 <li>
                                   <button
                                     onClick={() => {

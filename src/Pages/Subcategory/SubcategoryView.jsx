@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate, useParams, Link } from "react-router-dom";
+import { useLocation, useNavigate, useParams, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   ArrowLeft, 
@@ -43,6 +43,8 @@ const DetailRow = ({ label, value }) => {
 const SubcategoryView = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const listPath = location.state?.from || "/home/subcategory";
   const [subcategory, setSubcategory] = useState(null);
   const [loading, setLoading] = useState(true);
   const [modalImage, setModalImage] = useState(null);
@@ -59,7 +61,7 @@ const SubcategoryView = () => {
     } catch (error) {
       console.error("Error fetching subcategory:", error);
       toast.error("Failed to load subcategory details");
-      navigate("/home/subcategory");
+      navigate(listPath);
     } finally {
       setLoading(false);
     }
@@ -113,7 +115,7 @@ const SubcategoryView = () => {
           </div>
           <div className="flex items-center gap-2">
             <button
-              onClick={() => navigate("/home/subcategory")}
+              onClick={() => navigate(listPath)}
               className="p-1.5 bg-slate-50 rounded-lg text-slate-500 hover:text-[#0D877F] hover:bg-slate-100 border border-slate-200/50 transition-all focus:outline-none"
               title="Go Back"
             >
@@ -485,7 +487,7 @@ const SubcategoryView = () => {
             We couldn't retrieve the details. The category may have been deleted.
           </p>
           <button 
-            onClick={() => navigate("/home/subcategory")}
+            onClick={() => navigate(listPath)}
             className="mt-3 px-3.5 py-1.5 bg-[#0D877F] text-white rounded-lg text-xs font-bold hover:bg-opacity-95 transition"
           >
             Back to Subcategories
