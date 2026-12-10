@@ -47,6 +47,7 @@ import AboutUsPublic from "./Pages/Public/AboutUsPublic";
 import DeleteAccountPublic from "./Pages/Public/DeleteAccountPublic";
 import AppVersionList from "./Pages/AppVersion/AppVersionList";
 import AppVersionForm from "./Pages/AppVersion/AppVersionForm";
+import DashboardImage from "./Pages/Settings/DashboardImage";
 
 const router = createBrowserRouter([
   {
@@ -120,6 +121,7 @@ const router = createBrowserRouter([
       { path: "app-version", element: <AppVersionList /> },
       { path: "app-version/create", element: <AppVersionForm /> },
       { path: "app-version/edit/:id", element: <AppVersionForm /> },
+      { path: "dashboard-image", element: <DashboardImage /> },
     ],
   },
   {
