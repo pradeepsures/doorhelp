@@ -14,6 +14,8 @@ const CategoryForm = () => {
   const [formData, setFormData] = useState({
     name: "",
     status: true,
+    sortOrder: 0,
+    isComingSoon: false,
   });
   const [image, setImage] = useState(null);
   const [imagePreview, setImagePreview] = useState("");
@@ -34,6 +36,8 @@ const CategoryForm = () => {
       setFormData({
         name: category.name,
         status: category.status,
+        sortOrder: category.sortOrder ?? 0,
+        isComingSoon: category.isComingSoon ?? false,
       });
       if (category.image) {
         setImagePreview(`${BASE_URL}${category.image}`);
@@ -51,7 +55,7 @@ const CategoryForm = () => {
     const { name, value, checked, type } = e.target;
     setFormData((prev) => ({
       ...prev,
-      [name]: type === "checkbox" ? checked : value,
+      [name]: type === "checkbox" ? checked : type === "number" && value !== "" ? Number(value) : value,
     }));
   };
 
@@ -77,6 +81,8 @@ const CategoryForm = () => {
     const payload = new FormData();
     payload.append("name", formData.name.trim());
     payload.append("status", formData.status);
+    payload.append("sortOrder", formData.sortOrder);
+    payload.append("isComingSoon", formData.isComingSoon);
     
     if (image) {
       payload.append("image", image);
@@ -141,6 +147,23 @@ const CategoryForm = () => {
                 />
               </div>
 
+              {/* Display Order */}
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  Sort Order
+                </label>
+                <input
+                  type="number"
+                  name="sortOrder"
+                  min="0"
+                  step="1"
+                  value={formData.sortOrder}
+                  onChange={handleChange}
+                  required
+                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0D877F] focus:border-[#0D877F] focus:outline-none text-sm transition duration-150"
+                />
+              </div>
+
               {/* Image Section */}
               <div className="bg-gray-50 border border-dashed border-gray-200 rounded-xl p-6">
                 <label className="block text-sm font-semibold text-gray-700 mb-3">
@@ -164,6 +187,21 @@ const CategoryForm = () => {
                   onChange={handleImageChange}
                   className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-[#0D877F]/10 file:text-[#0D877F] hover:file:bg-[#0D877F]/20 file:cursor-pointer cursor-pointer border border-gray-300 rounded-lg bg-white p-1"
                 />
+              </div>
+
+              {/* Coming Soon Toggle */}
+              <div className="flex items-center">
+                <label className="inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    name="isComingSoon"
+                    checked={formData.isComingSoon}
+                    onChange={handleChange}
+                    className="sr-only peer"
+                  />
+                  <div className="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-[#0D877F]/50 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#0D877F]"></div>
+                  <span className="ms-3 text-sm font-semibold text-gray-700">Coming Soon</span>
+                </label>
               </div>
 
               {/* Status Switch Toggle */}

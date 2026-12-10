@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate, useLocation, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
@@ -17,13 +17,13 @@ import {
   ShieldCheck, 
   ShieldAlert, 
   ChevronRight, 
-  ExternalLink, 
   FileText, 
   X,
   Maximize2,
   Download
 } from "lucide-react";
-import { getVendorById, approveVendor, rejectVendor } from "../../Services/vendorService";
+import { getVendorById, getVendorCurrentLocation, approveVendor, rejectVendor } from "../../Services/vendorService";
+import VendorLocationMap from "../../compoents/VendorLocationMap";
 import { formatDate } from "../../utils/dateFormatter";
 import { formatStatus } from "../../utils/stringFormatter";
 import toast from "react-hot-toast";
@@ -36,26 +36,103 @@ export default function VendorView() {
   const location = useLocation();
   const listPath = location.state?.from || "/home/vendor";
   const [vendor, setVendor] = useState(null);
+  const [locationData, setLocationData] = useState(null);
+  const [locationLoading, setLocationLoading] = useState(true);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [modalImage, setModalImage] = useState(null);
+  const profileLocation = vendor?.location;
+  const trackedLocation = locationData?.currentLocation;
+  const currentLocation = trackedLocation || profileLocation;
+  const latitude = currentLocation?.lat;
+  const longitude = currentLocation?.long;
+  const locationAddress =
+    profileLocation?.address ||
+    vendor?.address ||
+    profileLocation?.currentLocationAddress ||
+    profileLocation?.formattedAddress ||
+    profileLocation?.display_name ||
+    currentLocation?.currentLocationAddress ||
+    currentLocation?.address ||
+    currentLocation?.formattedAddress ||
+    currentLocation?.display_name ||
+    currentLocation?.locationName ||
+    currentLocation?.name ||
+    locationData?.currentLocationAddress ||
+    locationData?.address ||
+    locationData?.formattedAddress ||
+    locationData?.display_name ||
+    locationData?.locationName ||
+    vendor?.currentLocationAddress ||
+    vendor?.city;
+  const currentLocationName = typeof locationAddress === "string"
+    ? locationAddress
+    : locationAddress
+      ? [
+          locationAddress.houseFlat ||
+            locationAddress.houseNumber ||
+            locationAddress.building,
+          locationAddress.street || locationAddress.road,
+          locationAddress.locality ||
+            locationAddress.area ||
+            locationAddress.suburb ||
+            locationAddress.neighbourhood,
+          locationAddress.landmark ? `Near ${locationAddress.landmark}` : null,
+          locationAddress.cityDistrict,
+          locationAddress.district,
+          locationAddress.city,
+          locationAddress.state,
+          (locationAddress.pin || locationAddress.postalCode)
+            ? `PIN: ${locationAddress.pin || locationAddress.postalCode}`
+            : null,
+          locationAddress.country,
+        ].filter(Boolean).join(", ") ||
+        locationAddress.address ||
+        locationAddress.formattedAddress ||
+        ""
+      : "";
 
-  const fetchVendor = async () => {
+  const fetchVendor = useCallback(async (showLoading = true) => {
     try {
-      setLoading(true);
+      if (showLoading) setLoading(true);
       const res = await getVendorById(id);
       setVendor(res.data);
     } catch (error) {
       console.error("Error fetching vendor details:", error);
       toast.error("Failed to load vendor details");
     } finally {
-      setLoading(false);
+      if (showLoading) setLoading(false);
     }
-  };
+  }, [id]);
+
+  const fetchCurrentLocation = useCallback(async () => {
+    try {
+      setLocationLoading(true);
+      const res = await getVendorCurrentLocation(id);
+      setLocationData(res.data);
+    } catch (error) {
+      console.error("Error fetching vendor location:", error);
+      toast.error("Failed to load vendor location");
+    } finally {
+      setLocationLoading(false);
+    }
+  }, [id]);
 
   useEffect(() => {
     fetchVendor();
-  }, [id]);
+    fetchCurrentLocation();
+  }, [fetchVendor, fetchCurrentLocation]);
+
+  useEffect(() => {
+    const refreshVendorProfile = () => {
+      if (document.visibilityState === "visible") {
+        fetchVendor(false);
+      }
+    };
+
+    const intervalId = window.setInterval(refreshVendorProfile, 30000);
+    return () => window.clearInterval(intervalId);
+  }, [fetchVendor]);
 
   const handleApprove = async () => {
     try {
@@ -232,7 +309,7 @@ export default function VendorView() {
               <div className="flex-1 space-y-2 w-full text-left">
                 <div>
                   <h2 className="text-xl font-bold text-gray-900 leading-tight">{vendor.name || "N/A"}</h2>
-                  <span className="text-xs font-bold text-[#0D877F] uppercase tracking-wider block mt-1">Partner Summary</span>
+                  {/* <span className="text-xs font-bold text-[#0D877F] uppercase tracking-wider block mt-1">Partner Summary</span> */}
                 </div>
 
                 <div className="flex flex-wrap gap-1.5">
@@ -355,15 +432,15 @@ export default function VendorView() {
           (vendor.skills && vendor.skills.length > 0) || 
           (vendor.tools && vendor.tools.length > 0) ||
           (vendor.localities && vendor.localities.length > 0)) && (
-          <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
-            <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2 border-b pb-2">
+          <div className="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm">
+            <h2 className="text-lg font-bold text-gray-900 mb-3 flex items-center gap-2 border-b pb-2">
               <Award size={14} className="text-[#0D877F]" /> Expertise & Service Coverage Area
             </h2>
             
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
               {vendor.categories && vendor.categories.length > 0 && (
-                <div>
-                  <div className="text-xs text-gray-500 font-bold uppercase mb-2">Service Categories</div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="text-xs text-gray-500 font-bold uppercase whitespace-nowrap">Service Categories</div>
                   <div className="flex flex-wrap gap-1.5">
                     {vendor.categories.map((cat) => (
                       <span key={cat._id} className="px-2.5 py-1 bg-[#0D877F]/10 text-[#0D877F] font-bold text-xs rounded border border-[#0D877F]/10">
@@ -374,8 +451,8 @@ export default function VendorView() {
                 </div>
               )}
               {vendor.skills && vendor.skills.length > 0 && (
-                <div>
-                  <div className="text-xs text-gray-500 font-bold uppercase mb-2">Skills & Specialities</div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="text-xs text-gray-500 font-bold uppercase whitespace-nowrap">Skills & Specialities</div>
                   <div className="flex flex-wrap gap-1.5">
                     {vendor.skills.map((skill, index) => (
                       <span key={index} className="px-2.5 py-1 bg-blue-50 text-blue-700 font-bold text-xs rounded border border-blue-100/50">
@@ -386,8 +463,8 @@ export default function VendorView() {
                 </div>
               )}
               {vendor.tools && vendor.tools.length > 0 && (
-                <div>
-                  <div className="text-xs text-gray-500 font-bold uppercase mb-2">Tools Registered</div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="text-xs text-gray-500 font-bold uppercase whitespace-nowrap">Tools Registered</div>
                   <div className="flex flex-wrap gap-1.5">
                     {vendor.tools.map((tool, index) => (
                       <span key={index} className="px-2.5 py-1 bg-purple-50 text-purple-700 font-bold text-xs rounded border border-purple-100/50">
@@ -398,8 +475,8 @@ export default function VendorView() {
                 </div>
               )}
               {vendor.localities && vendor.localities.length > 0 && (
-                <div>
-                  <div className="text-xs text-gray-500 font-bold uppercase mb-2">Coverage Localities</div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="text-xs text-gray-500 font-bold uppercase whitespace-nowrap">Coverage Localities</div>
                   <div className="flex flex-wrap gap-1.5">
                     {vendor.localities.map((loc) => (
                       <span key={loc._id || loc} className="px-2.5 py-1 bg-emerald-50 text-emerald-700 font-bold text-xs rounded border border-emerald-100">
@@ -570,6 +647,55 @@ export default function VendorView() {
               )}
             </div>
           </div>
+        )}
+      </div>
+
+      <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
+        <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2 border-b pb-2">
+          <MapPin size={16} className="text-[#0D877F]" /> Current Location
+        </h2>
+        {locationLoading && !currentLocation ? (
+          <p className="text-sm text-slate-500">Loading latest location...</p>
+        ) : currentLocation ? (
+          <div className="space-y-4">
+            <VendorLocationMap
+              latitude={latitude}
+              longitude={longitude}
+              fallbackAddress={currentLocationName || ""}
+              vendorName={vendor.name}
+              vendorEmail={vendor.email}
+              vendorPhone={vendor.phoneNumber}
+              specialties={[
+                ...(vendor.skills || []),
+                ...(vendor.categories || []).map((category) => category.name).filter(Boolean),
+              ]}
+            />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <p className="text-xs font-bold uppercase text-slate-400">Latitude</p>
+                <p className="mt-1 font-mono text-sm text-slate-800">{latitude}</p>
+              </div>
+              <div>
+                <p className="text-xs font-bold uppercase text-slate-400">Longitude</p>
+                <p className="mt-1 font-mono text-sm text-slate-800">{longitude}</p>
+              </div>
+              <div>
+                <p className="text-xs font-bold uppercase text-slate-400">Last Updated</p>
+                <p className="mt-1 text-sm text-slate-800">
+                  {currentLocation.recordedAt
+                    ? new Date(currentLocation.recordedAt).toLocaleString()
+                    : "Update time unavailable"}
+                </p>
+              </div>
+            </div>
+            <div>
+              <p className="text-xs text-slate-500">
+                Date: {locationData?.date || "N/A"} · Points saved for this date: {locationData?.locations?.length ?? 0}
+              </p>
+            </div>
+          </div>
+        ) : (
+          <p className="text-sm text-slate-500">No location has been received from this vendor yet.</p>
         )}
       </div>
 

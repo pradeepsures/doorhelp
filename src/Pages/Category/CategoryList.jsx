@@ -99,8 +99,9 @@ export default function CategoryList() {
     const formattedData = categories.map((item, index) => ({
       "Sr No": index + 1,
       Name: item.name || "",
+      "Sort Order": item.sortOrder ?? 0,
       "Subcategories Count": item.subcategoryCount ?? 0,
-      Status: item.status ? "Active" : "Inactive",
+      Status: item.isComingSoon ? "Coming Soon" : item.status ? "Active" : "Inactive",
       Deleted: item.isDeleted ? "Yes" : "No",
       "Created At": item.createdAt ? formatDate(item.createdAt) : "",
     }));
@@ -206,6 +207,7 @@ export default function CategoryList() {
                     <th className="px-6 py-4 text-left font-medium tracking-wider bg-theme-gradient-horizontal">Sr No</th>
                     <th className="px-6 py-4 text-left font-medium tracking-wider bg-theme-gradient-horizontal">Image</th>
                     <th className="px-6 py-4 text-left font-medium tracking-wider bg-theme-gradient-horizontal">Name</th>
+                    <th className="px-6 py-4 text-left font-medium tracking-wider bg-theme-gradient-horizontal">Sort Order</th>
                     <th className="px-6 py-4 text-left font-medium tracking-wider bg-theme-gradient-horizontal">Subcategories Count</th>
                     <th className="px-6 py-4 text-left font-medium tracking-wider bg-theme-gradient-horizontal">Status</th>
                     <th className="px-6 py-4 text-left font-medium tracking-wider bg-theme-gradient-horizontal">Created Date</th>
@@ -234,12 +236,15 @@ export default function CategoryList() {
                         <td className="px-6 py-3 text-sm font-semibold text-gray-800">
                           {row.name}
                         </td>
+                        <td className="px-6 py-3 text-sm font-semibold text-gray-700">
+                          {row.sortOrder ?? 0}
+                        </td>
                         <td className="px-6 py-3 text-sm font-semibold text-[#0D877F]">
                           {row.subcategoryCount ?? 0}
                         </td>
                         <td className="px-6 py-3 text-sm">
-                          <span className={`px-3 py-1 rounded-full text-xs font-medium ${row.status ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600'}`}>
-                            {row.status ? "Active" : "Inactive"}
+                          <span className={`px-3 py-1 rounded-full text-xs font-medium ${row.isComingSoon ? 'bg-amber-100 text-amber-800' : row.status ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600'}`}>
+                            {row.isComingSoon ? "Coming Soon" : row.status ? "Active" : "Inactive"}
                           </span>
                         </td>
                         <td className="px-6 py-3 text-sm text-gray-500 font-medium">

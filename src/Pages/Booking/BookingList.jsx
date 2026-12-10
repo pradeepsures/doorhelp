@@ -3,7 +3,12 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { FiEye, FiSearch, FiRefreshCw, FiUserPlus } from "react-icons/fi";
 import Pagination from "../../compoents/Pagination";
 import useListPage from "../../hooks/useListPage";
-import { getBookings, assignVendor, getAvailableVendors, updatePaymentStatusToPaid } from "../../Services/bookingService";
+import {
+  getBookings,
+  assignVendor,
+  getAvailableVendors,
+  updatePaymentStatusToPaid,
+} from "../../Services/bookingService";
 import { getVendors } from "../../Services/vendorService";
 import { formatDate } from "../../utils/dateFormatter";
 import toast from "react-hot-toast";
@@ -50,7 +55,9 @@ export default function BookingList() {
     }
     const fetchAvailableVendors = async () => {
       try {
-        const res = await getAvailableVendors(assigningBooking.bookingId || assigningBooking._id);
+        const res = await getAvailableVendors(
+          assigningBooking.bookingId || assigningBooking._id,
+        );
         setVendors(res.data || []);
       } catch (error) {
         console.error("Error fetching available vendors:", error);
@@ -95,7 +102,11 @@ export default function BookingList() {
   };
 
   const handleMarkAsPaid = async (bookingId) => {
-    if (!window.confirm(`Are you sure you want to mark booking ${bookingId} as paid?`)) {
+    if (
+      !window.confirm(
+        `Are you sure you want to mark booking ${bookingId} as paid?`,
+      )
+    ) {
       return;
     }
     try {
@@ -178,9 +189,13 @@ export default function BookingList() {
         {/* Table Container */}
         <div className="bg-white shadow-lg rounded-xl border border-gray-200 overflow-visible">
           {loading ? (
-            <div className="py-20 text-center text-gray-600 font-medium">Loading Bookings...</div>
+            <div className="py-20 text-center text-gray-600 font-medium">
+              Loading Bookings...
+            </div>
           ) : bookings.length === 0 ? (
-            <div className="py-20 text-center text-gray-500 font-medium">No bookings found</div>
+            <div className="py-20 text-center text-gray-500 font-medium">
+              No bookings found
+            </div>
           ) : (
             <>
               {/* Desktop Table View */}
@@ -188,48 +203,124 @@ export default function BookingList() {
                 <table className="min-w-full border-collapse">
                   <thead>
                     <tr className="text-white text-sm uppercase">
-                      <th className="px-6 py-4 text-left font-medium tracking-wider bg-theme-gradient-horizontal">Sr No</th>
-                      <th className="px-6 py-4 text-left font-medium tracking-wider bg-theme-gradient-horizontal">Booking ID</th>
-                      <th className="px-6 py-4 text-left font-medium tracking-wider bg-theme-gradient-horizontal">Customer</th>
-                      <th className="px-6 py-4 text-left font-medium tracking-wider bg-theme-gradient-horizontal">Category</th>
-                      <th className="px-6 py-4 text-left font-medium tracking-wider bg-theme-gradient-horizontal">Services</th>
-                      <th className="px-6 py-4 text-left font-medium tracking-wider bg-theme-gradient-horizontal">Date & Time</th>
-                      <th className="px-6 py-4 text-left font-medium tracking-wider bg-theme-gradient-horizontal">Grand Total</th>
-                      <th className="px-6 py-4 text-center font-medium tracking-wider bg-theme-gradient-horizontal">Payment</th>
-                      <th className="px-6 py-4 text-center font-medium tracking-wider bg-theme-gradient-horizontal">Status</th>
-                      <th className="px-6 py-4 text-left font-medium tracking-wider bg-theme-gradient-horizontal">Assigned Partner</th>
-                      <th className="px-6 py-4 text-center font-medium tracking-wider bg-theme-gradient-horizontal">Actions</th>
+                      <th className="px-6 py-4 text-left font-medium tracking-wider bg-theme-gradient-horizontal">
+                        Sr No
+                      </th>
+                      <th className="px-6 py-4 text-left font-medium tracking-wider bg-theme-gradient-horizontal">
+                        Booking ID
+                      </th>
+                      <th className="px-6 py-4 text-left font-medium tracking-wider bg-theme-gradient-horizontal">
+                        Customer
+                      </th>
+                      <th className="px-6 py-4 text-left font-medium tracking-wider bg-theme-gradient-horizontal">
+                        Category
+                      </th>
+                      <th className="px-6 py-4 text-left font-medium tracking-wider bg-theme-gradient-horizontal">
+                        Services
+                      </th>
+                      <th className="px-6 py-4 text-left font-medium tracking-wider bg-theme-gradient-horizontal">
+                        Date & Time
+                      </th>
+                      <th className="px-6 py-4 text-left font-medium tracking-wider bg-theme-gradient-horizontal">
+                        Grand Total
+                      </th>
+                      <th className="px-6 py-4 text-center font-medium tracking-wider bg-theme-gradient-horizontal">
+                        Payment
+                      </th>
+                      <th className="px-6 py-4 text-center font-medium tracking-wider bg-theme-gradient-horizontal">
+                        Status
+                      </th>
+                      <th className="px-6 py-4 text-left font-medium tracking-wider bg-theme-gradient-horizontal">
+                        Assigned Partner
+                      </th>
+                      <th className="px-6 py-4 text-center font-medium tracking-wider bg-theme-gradient-horizontal">
+                        Actions
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
                     {bookings.map((row, index) => (
-                      <tr key={row._id} className="hover:bg-gray-50 transition-colors">
+                      <tr
+                        key={row._id}
+                        className="hover:bg-gray-50 transition-colors"
+                      >
                         <td className="px-6 py-4 text-sm font-medium text-gray-700">
                           {(page - 1) * 10 + index + 1}
                         </td>
-                        <td className="px-6 py-4 text-sm font-bold text-gray-900">
-                          {row.bookingId}
+
+                        <td className="px-6 py-4 text-sm font-bold">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              navigate(`/home/booking/view/${row._id}`, {
+                                state: {
+                                  from: `${location.pathname}${location.search}`,
+                                },
+                              })
+                            }
+                            className="text-[#0D877F] hover:text-[#0a6660] hover:underline cursor-pointer transition-colors"
+                            title="View Booking Details"
+                          >
+                            {row.bookingId}
+                          </button>
                         </td>
+
+                        {/* <td className="px-6 py-4 text-sm font-bold text-gray-900">
+                          {row.bookingId}
+                        </td> */}
                         <td className="px-6 py-4 text-sm">
                           <div className="flex flex-col">
-                            <span className="font-semibold text-gray-800">{row.userId?.name || "Guest"}</span>
-                            <span className="text-xs text-gray-500">{row.userId?.phoneNumber || "N/A"}</span>
+                            <span className="font-semibold text-gray-800">
+                              {row.userId?.name || "Guest"}
+                            </span>
+                            <span className="text-xs text-gray-500">
+                              {row.userId?.phoneNumber || "N/A"}
+                            </span>
                           </div>
                         </td>
                         <td className="px-6 py-4 text-sm text-gray-600 font-semibold">
                           {row.items && Array.isArray(row.items)
-                            ? [...new Set(row.items.map((i) => i.categoryId?.name).filter(Boolean))].join(", ") || "N/A"
+                            ? [
+                                ...new Set(
+                                  row.items
+                                    .map((i) => i.categoryId?.name)
+                                    .filter(Boolean),
+                                ),
+                              ].join(", ") || "N/A"
                             : "N/A"}
                         </td>
                         <td className="px-6 py-4 text-sm text-gray-600">
-                          <div className="max-w-xs truncate" title={row.items && Array.isArray(row.items) ? row.items.map((i) => `${i.name || "Service"} (x${i.quantity || 1})`).join(", ") : ""}>
-                            {row.items && Array.isArray(row.items) ? row.items.map((i) => `${i.name || "Service"} (x${i.quantity || 1})`).join(", ") : ""}
+                          <div
+                            className="max-w-xs truncate"
+                            title={
+                              row.items && Array.isArray(row.items)
+                                ? row.items
+                                    .map(
+                                      (i) =>
+                                        `${i.name || "Service"} (x${i.quantity || 1})`,
+                                    )
+                                    .join(", ")
+                                : ""
+                            }
+                          >
+                            {row.items && Array.isArray(row.items)
+                              ? row.items
+                                  .map(
+                                    (i) =>
+                                      `${i.name || "Service"} (x${i.quantity || 1})`,
+                                  )
+                                  .join(", ")
+                              : ""}
                           </div>
                         </td>
                         <td className="px-6 py-4 text-sm text-gray-600">
                           <div className="flex flex-col">
-                            <span className="font-medium text-gray-800">{formatDate(row.date)}</span>
-                            <span className="text-xs text-gray-500">{row.timeSlot} ({row.slotType})</span>
+                            <span className="font-medium text-gray-800">
+                              {formatDate(row.date)}
+                            </span>
+                            <span className="text-xs text-gray-500">
+                              {row.timeSlot} ({row.slotType})
+                            </span>
                           </div>
                         </td>
                         <td className="px-6 py-4 text-sm font-bold text-gray-800">
@@ -237,7 +328,9 @@ export default function BookingList() {
                         </td>
                         <td className="px-6 py-4 text-sm text-center">
                           <div className="flex flex-col items-center gap-1.5">
-                            <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${row.paymentStatus === 'paid' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-xs font-semibold ${row.paymentStatus === "paid" ? "bg-green-100 text-green-800" : "bg-yellow-100 text-yellow-800"}`}
+                            >
                               {row.paymentStatus}
                             </span>
                             {row.paymentStatus !== "paid" && (
@@ -251,24 +344,36 @@ export default function BookingList() {
                           </div>
                         </td>
                         <td className="px-6 py-4 text-sm text-center">
-                          <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${getStatusBadge(row.bookingStatus)}`}>
+                          <span
+                            className={`px-2.5 py-1 rounded-full text-xs font-bold ${getStatusBadge(row.bookingStatus)}`}
+                          >
                             {row.bookingStatus}
                           </span>
                         </td>
                         <td className="px-6 py-4 text-sm">
                           {row.vendorId ? (
                             <div className="flex flex-col">
-                              <span className="font-semibold text-gray-800">{row.vendorId.name}</span>
-                              <span className="text-xs text-gray-500">{row.vendorId.phoneNumber}</span>
+                              <span className="font-semibold text-gray-800">
+                                {row.vendorId.name}
+                              </span>
+                              <span className="text-xs text-gray-500">
+                                {row.vendorId.phoneNumber}
+                              </span>
                             </div>
                           ) : (
                             <div className="flex flex-col items-start gap-1">
-                              <span className="text-sm italic text-gray-400">Not Assigned</span>
-                              {row.bookingStatus === 'scheduled' || row.bookingStatus === 'pending' || row.bookingStatus === 'declined' ? (
+                              <span className="text-sm italic text-gray-400">
+                                Not Assigned
+                              </span>
+                              {row.bookingStatus === "scheduled" ||
+                              row.bookingStatus === "pending" ||
+                              row.bookingStatus === "declined" ? (
                                 <button
                                   onClick={() => {
-                                    if (row.paymentStatus !== 'paid') {
-                                      toast.error("Booking payment is not paid");
+                                    if (row.paymentStatus !== "paid") {
+                                      toast.error(
+                                        "Booking payment is not paid",
+                                      );
                                       return;
                                     }
                                     setAssigningBooking(row);
@@ -285,7 +390,9 @@ export default function BookingList() {
                           <button
                             onClick={() =>
                               navigate(`/home/booking/view/${row._id}`, {
-                                state: { from: `${location.pathname}${location.search}` },
+                                state: {
+                                  from: `${location.pathname}${location.search}`,
+                                },
                               })
                             }
                             className="p-2 bg-gray-100 hover:bg-[#0D877F] hover:text-white rounded-full text-gray-600 transition-colors"
@@ -303,43 +410,85 @@ export default function BookingList() {
               {/* Mobile/Tablet Card Grid View */}
               <div className="grid md:hidden grid-cols-1 sm:grid-cols-2 gap-4 p-4">
                 {bookings.map((row, index) => (
-                  <div key={row._id} className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm space-y-3 relative hover:border-[#0D877F] transition-all">
+                  <div
+                    key={row._id}
+                    className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm space-y-3 relative hover:border-[#0D877F] transition-all"
+                  >
                     <div className="flex justify-between items-center pb-2 border-b border-gray-100">
-                      <span className="text-sm font-bold text-gray-900">{row.bookingId}</span>
-                      <span className="text-xs font-semibold text-gray-500">#{ (page - 1) * 10 + index + 1 }</span>
+                      <span className="text-sm font-bold text-gray-900">
+                        {row.bookingId}
+                      </span>
+                      <span className="text-xs font-semibold text-gray-500">
+                        #{(page - 1) * 10 + index + 1}
+                      </span>
                     </div>
 
                     <div className="space-y-2 text-xs text-gray-600">
                       <div>
-                        <strong className="text-gray-500 uppercase text-[9px] block">Customer</strong>
-                        <span className="font-semibold text-gray-850 text-sm">{row.userId?.name || "Guest"}</span>
-                        <span className="text-gray-500 block">{row.userId?.phoneNumber || "N/A"}</span>
+                        <strong className="text-gray-500 uppercase text-[9px] block">
+                          Customer
+                        </strong>
+                        <span className="font-semibold text-gray-850 text-sm">
+                          {row.userId?.name || "Guest"}
+                        </span>
+                        <span className="text-gray-500 block">
+                          {row.userId?.phoneNumber || "N/A"}
+                        </span>
                       </div>
 
                       <div>
-                        <strong className="text-gray-500 uppercase text-[9px] block">Services</strong>
-                        <span className="font-medium text-gray-700 block truncate" title={row.items && Array.isArray(row.items) ? row.items.map((i) => `${i.name} (x${i.quantity})`).join(", ") : ""}>
-                          {row.items && Array.isArray(row.items) ? row.items.map((i) => `${i.name} (x${i.quantity})`).join(", ") : "N/A"}
+                        <strong className="text-gray-500 uppercase text-[9px] block">
+                          Services
+                        </strong>
+                        <span
+                          className="font-medium text-gray-700 block truncate"
+                          title={
+                            row.items && Array.isArray(row.items)
+                              ? row.items
+                                  .map((i) => `${i.name} (x${i.quantity})`)
+                                  .join(", ")
+                              : ""
+                          }
+                        >
+                          {row.items && Array.isArray(row.items)
+                            ? row.items
+                                .map((i) => `${i.name} (x${i.quantity})`)
+                                .join(", ")
+                            : "N/A"}
                         </span>
                       </div>
 
                       <div className="grid grid-cols-2 gap-2 pt-1">
                         <div>
-                          <strong className="text-gray-500 uppercase text-[9px] block">Date & Time</strong>
-                          <span className="font-medium text-gray-800">{formatDate(row.date)}</span>
-                          <span className="text-gray-500 block">{row.timeSlot}</span>
+                          <strong className="text-gray-500 uppercase text-[9px] block">
+                            Date & Time
+                          </strong>
+                          <span className="font-medium text-gray-800">
+                            {formatDate(row.date)}
+                          </span>
+                          <span className="text-gray-500 block">
+                            {row.timeSlot}
+                          </span>
                         </div>
                         <div>
-                          <strong className="text-gray-500 uppercase text-[9px] block">Grand Total</strong>
-                          <span className="text-sm font-bold text-[#0D877F]">₹{row.grandTotal}</span>
+                          <strong className="text-gray-500 uppercase text-[9px] block">
+                            Grand Total
+                          </strong>
+                          <span className="text-sm font-bold text-[#0D877F]">
+                            ₹{row.grandTotal}
+                          </span>
                         </div>
                       </div>
 
                       <div className="grid grid-cols-2 gap-2 pt-1 pb-1 border-b border-gray-100">
                         <div>
-                          <strong className="text-gray-500 uppercase text-[9px] block">Payment</strong>
+                          <strong className="text-gray-500 uppercase text-[9px] block">
+                            Payment
+                          </strong>
                           <div className="flex items-center gap-2 mt-0.5">
-                            <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold ${row.paymentStatus === 'paid' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
+                            <span
+                              className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold ${row.paymentStatus === "paid" ? "bg-green-100 text-green-800" : "bg-yellow-100 text-yellow-800"}`}
+                            >
                               {row.paymentStatus}
                             </span>
                             {row.paymentStatus !== "paid" && (
@@ -353,8 +502,12 @@ export default function BookingList() {
                           </div>
                         </div>
                         <div>
-                          <strong className="text-gray-500 uppercase text-[9px] block">Status</strong>
-                          <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold mt-0.5 ${getStatusBadge(row.bookingStatus)}`}>
+                          <strong className="text-gray-500 uppercase text-[9px] block">
+                            Status
+                          </strong>
+                          <span
+                            className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold mt-0.5 ${getStatusBadge(row.bookingStatus)}`}
+                          >
                             {row.bookingStatus}
                           </span>
                         </div>
@@ -362,17 +515,27 @@ export default function BookingList() {
 
                       <div className="pt-1 flex items-center justify-between">
                         <div>
-                          <strong className="text-gray-500 uppercase text-[9px] block">Assigned Partner</strong>
+                          <strong className="text-gray-500 uppercase text-[9px] block">
+                            Assigned Partner
+                          </strong>
                           {row.vendorId ? (
-                            <span className="font-semibold text-gray-800 text-xs">{row.vendorId.name}</span>
+                            <span className="font-semibold text-gray-800 text-xs">
+                              {row.vendorId.name}
+                            </span>
                           ) : (
                             <div className="flex flex-col items-start gap-1 mt-0.5">
-                              <span className="text-xs italic text-gray-400">Not Assigned</span>
-                              {(row.bookingStatus === 'scheduled' || row.bookingStatus === 'pending' || row.bookingStatus === 'declined') && (
+                              <span className="text-xs italic text-gray-400">
+                                Not Assigned
+                              </span>
+                              {(row.bookingStatus === "scheduled" ||
+                                row.bookingStatus === "pending" ||
+                                row.bookingStatus === "declined") && (
                                 <button
                                   onClick={() => {
-                                    if (row.paymentStatus !== 'paid') {
-                                      toast.error("Booking payment is not paid");
+                                    if (row.paymentStatus !== "paid") {
+                                      toast.error(
+                                        "Booking payment is not paid",
+                                      );
                                       return;
                                     }
                                     setAssigningBooking(row);
@@ -390,7 +553,9 @@ export default function BookingList() {
                         <button
                           onClick={() =>
                             navigate(`/home/booking/view/${row._id}`, {
-                              state: { from: `${location.pathname}${location.search}` },
+                              state: {
+                                from: `${location.pathname}${location.search}`,
+                              },
                             })
                           }
                           className="p-2.5 bg-gray-100 hover:bg-[#0D877F] hover:text-white rounded-full text-gray-600 transition-colors shadow-sm"
@@ -407,7 +572,13 @@ export default function BookingList() {
           )}
 
           {/* Pagination */}
-          {!loading && <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />}
+          {!loading && (
+            <Pagination
+              page={page}
+              totalPages={totalPages}
+              onPageChange={setPage}
+            />
+          )}
         </div>
       </div>
 
@@ -415,9 +586,12 @@ export default function BookingList() {
       {assigningBooking && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 animate-fade-in">
           <div className="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 border border-gray-100">
-            <h2 className="text-xl font-bold text-gray-900 mb-2">Assign Partner</h2>
+            <h2 className="text-xl font-bold text-gray-900 mb-2">
+              Assign Partner
+            </h2>
             <p className="text-sm text-gray-500 mb-4">
-              Choose an active professional for booking <strong>{assigningBooking.bookingId}</strong>.
+              Choose an active professional for booking{" "}
+              <strong>{assigningBooking.bookingId}</strong>.
             </p>
 
             <form onSubmit={handleAssignVendor}>
@@ -434,27 +608,44 @@ export default function BookingList() {
                   <option value="">-- Select Active Vendor --</option>
                   {(() => {
                     const bookingCategoryIds = assigningBooking
-                      ? assigningBooking.items.map(item => (item.categoryId?._id || item.categoryId || "").toString()).filter(Boolean)
+                      ? assigningBooking.items
+                          .map((item) =>
+                            (
+                              item.categoryId?._id ||
+                              item.categoryId ||
+                              ""
+                            ).toString(),
+                          )
+                          .filter(Boolean)
                       : [];
-                    
+
                     const filteredVendors = vendors.filter((v) => {
                       // 1. Must be active and online
-                      const isOnline = v.onlineStatus === 'online';
-                      const isActive = v.status === 'active';
+                      const isOnline = v.onlineStatus === "online";
+                      const isActive = v.status === "active";
                       if (!isActive || !isOnline) return false;
 
                       // 2. Must belong to the booking category
-                      const vendorCategoryIds = v.categories ? v.categories.map(cat => (cat._id || cat).toString()) : [];
-                      return vendorCategoryIds.some(catId => bookingCategoryIds.includes(catId));
+                      const vendorCategoryIds = v.categories
+                        ? v.categories.map((cat) => (cat._id || cat).toString())
+                        : [];
+                      return vendorCategoryIds.some((catId) =>
+                        bookingCategoryIds.includes(catId),
+                      );
                     });
 
                     if (filteredVendors.length === 0) {
-                      return <option disabled value="">No partner found</option>;
+                      return (
+                        <option disabled value="">
+                          No partner found
+                        </option>
+                      );
                     }
 
                     return filteredVendors.map((v) => (
                       <option key={v._id} value={v._id}>
-                        {v.name} ({v.phoneNumber}) - {v.skills?.join(", ") || "No specific skill"}
+                        {v.name} ({v.phoneNumber}) -{" "}
+                        {v.skills?.join(", ") || "No specific skill"}
                       </option>
                     ));
                   })()}

@@ -69,17 +69,22 @@ const CategoryView = () => {
                       Subcategories Count: {category.subcategoryCount}
                     </p>
                   )}
+                  <p className="text-sm font-semibold text-gray-600">
+                    Sort Order: {category.sortOrder ?? 0}
+                  </p>
                 </div>
                 {category.status !== undefined && category.status !== null && (
                   <div>
                     <span
                       className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider ${
-                        category.status
+                        category.isComingSoon
+                          ? "bg-amber-100 text-amber-800"
+                          : category.status
                           ? "bg-green-100 text-green-800"
                           : "bg-gray-100 text-gray-600"
                       }`}
                     >
-                      {formatStatus(category.status ? "Active" : "Inactive")}
+                      {formatStatus(category.isComingSoon ? "Coming Soon" : category.status ? "Active" : "Inactive")}
                     </span>
                   </div>
                 )}

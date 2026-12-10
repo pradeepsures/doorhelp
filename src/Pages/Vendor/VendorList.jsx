@@ -35,6 +35,7 @@ export default function VendorList() {
   const [selectedWalletVendor, setSelectedWalletVendor] = useState(null);
 
   const [openMenuId, setOpenMenuId] = useState(null);
+  const [openMenuPosition, setOpenMenuPosition] = useState(null);
   const menuRefs = useRef({});
 
   const fetchVendors = async (currentPage, searchQuery, currentStatus, currentVerify) => {
@@ -64,6 +65,7 @@ export default function VendorList() {
         const currentMenu = menuRefs.current[openMenuId];
         if (currentMenu && !currentMenu.contains(event.target)) {
           setOpenMenuId(null);
+          setOpenMenuPosition(null);
         }
       }
     };
@@ -117,7 +119,27 @@ export default function VendorList() {
   };
 
   const toggleMenu = (id) => {
-    setOpenMenuId(openMenuId === id ? null : id);
+    if (openMenuId === id) {
+      setOpenMenuId(null);
+      setOpenMenuPosition(null);
+      return;
+    }
+
+    const button = menuRefs.current[id]?.querySelector("button");
+    const bounds = button?.getBoundingClientRect();
+    setOpenMenuPosition(bounds ? {
+      top: bounds.bottom + 8,
+      right: window.innerWidth - bounds.right,
+    } : null);
+    setOpenMenuId(id);
+  };
+
+  const handleViewVendor = (id) => {
+    setOpenMenuId(null);
+    setOpenMenuPosition(null);
+    navigate(`/home/vendor/view/${id}`, {
+      state: { from: `${location.pathname}${location.search}` },
+    });
   };
 
   return (
@@ -239,7 +261,12 @@ export default function VendorList() {
                         </td>
                         <td className="px-6 py-4 text-sm">
                           <div className="flex flex-col">
-                            <span className="font-semibold text-gray-800">{row.name || "N/A"}</span>
+                            <button
+                              onClick={() => handleViewVendor(row._id)}
+                              className="font-semibold text-gray-800 text-left hover:text-[#0D877F] transition-colors"
+                            >
+                              {row.name || "N/A"}
+                            </button>
                             <span className="text-xs text-gray-500">{row.email || "N/A"}</span>
                             <span className="text-xs text-gray-500">{row.phoneNumber || "N/A"}</span>
                           </div>
@@ -301,14 +328,15 @@ export default function VendorList() {
                                 <FiMoreVertical size={18} />
                               </button>
                               {openMenuId === row._id && (
-                                <div className="absolute right-0 bottom-full mb-2 w-48 bg-white rounded-lg shadow-xl border border-gray-100 py-1 z-50 text-left">
+                                <div
+                                  style={openMenuPosition ? {
+                                    top: openMenuPosition.top,
+                                    right: openMenuPosition.right,
+                                  } : undefined}
+                                  className="fixed w-48 bg-white rounded-lg shadow-xl border border-gray-100 py-1 z-[100] text-left"
+                                >
                                   <button
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      navigate(`/home/vendor/view/${row._id}`, {
-                                        state: { from: `${location.pathname}${location.search}` },
-                                      });
-                                    }}
+                                    onClick={() => handleViewVendor(row._id)}
                                     className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition w-full text-left font-medium"
                                   >
                                     <FiEye size={16} className="text-[#0D877F]" /> View details
@@ -370,7 +398,12 @@ export default function VendorList() {
                       />
                       <div className="flex-1 min-w-0">
                         <span className="text-xs text-gray-400 font-semibold uppercase block">#{ (page - 1) * 10 + index + 1 }</span>
-                        <h4 className="font-bold text-gray-800 truncate text-sm leading-snug">{row.name || "N/A"}</h4>
+                        <button
+                          onClick={() => handleViewVendor(row._id)}
+                          className="block max-w-full font-bold text-gray-800 truncate text-sm leading-snug text-left hover:text-[#0D877F] transition-colors"
+                        >
+                          {row.name || "N/A"}
+                        </button>
                         <span className="text-xs text-gray-500 block truncate">{row.email || "N/A"}</span>
                         <span className="text-xs text-gray-500 block">{row.phoneNumber || "N/A"}</span>
                       </div>
@@ -421,11 +454,7 @@ export default function VendorList() {
                             <FiCreditCard size={15} />
                           </button>
                           <button
-                            onClick={() =>
-                              navigate(`/home/vendor/view/${row._id}`, {
-                                state: { from: `${location.pathname}${location.search}` },
-                              })
-                            }
+                            onClick={() => handleViewVendor(row._id)}
                             className="p-2 bg-gray-50 hover:bg-[#0D877F] hover:text-white rounded-full text-gray-600 transition shadow-sm border border-gray-200/50"
                             title="View Details"
                           >

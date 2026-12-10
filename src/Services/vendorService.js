@@ -39,6 +39,21 @@ export const getVendorById = async (id) => {
   return result;
 };
 
+export const getVendorCurrentLocation = async (id) => {
+  const res = await fetch(`${BASE_URL}/api/v1/admin/vendor/${id}/location`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${getToken()}`,
+    },
+  });
+
+  const result = await res.json();
+  if (!res.ok) {
+    throw new Error(result?.message || "Failed to fetch vendor location");
+  }
+  return result;
+};
+
 export const approveVendor = async (id) => {
   const res = await fetch(`${BASE_URL}/api/v1/admin/vendor/${id}/approve`, {
     method: "PUT",
