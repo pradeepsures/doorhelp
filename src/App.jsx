@@ -25,6 +25,8 @@ import IncludedServiceManager from "./Pages/Subcategory/IncludedServiceManager";
 import VariantManager from "./Pages/Subcategory/VariantManager";
 import UserList from "./Pages/User/UserList";
 import UserView from "./Pages/User/UserView";
+import SubscriptionList from "./Pages/Subscription/SubscriptionList";
+import SubscriptionView from "./Pages/Subscription/SubscriptionView";
 import VendorList from "./Pages/Vendor/VendorList";
 import VendorView from "./Pages/Vendor/VendorView";
 import BookingList from "./Pages/Booking/BookingList";
@@ -96,6 +98,8 @@ const router = createBrowserRouter([
       { path: "subcategory/:subCategoryId/variants", element: <VariantManager /> },
       { path: "user", element: <UserList /> },
       { path: "user/view/:id", element: <UserView /> },
+      { path: "subscriptions", element: <SubscriptionList /> },
+      { path: "subscriptions/view/:id", element: <SubscriptionView /> },
       { path: "vendor", element: <VendorList /> },
       { path: "vendor/view/:id", element: <VendorView /> },
       { path: "booking", element: <BookingList /> },

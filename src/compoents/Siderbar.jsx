@@ -24,6 +24,7 @@ const Sidebar = ({ open, setOpen }) => {
       submenus: [
         { name: "User", link: "/home/user" },
         { name: "Partners", link: "/home/vendor" },
+        { name: "Subscription Users", link: "/home/subscriptions" },
       ],
     },
       { name: "Booking", link: "/home/booking", icon: MdOutlineCalendarToday },
