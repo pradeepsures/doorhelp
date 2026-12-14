@@ -39,6 +39,22 @@ export const getUserById = async (id) => {
   return result;
 };
 
+export const getUserWalletHistory = async (id, page = 1, limit = 10) => {
+  const params = new URLSearchParams({ page, limit });
+  const res = await fetch(`${BASE_URL}/api/v1/admin/user/${id}/wallet-history?${params}`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${getToken()}`,
+    },
+  });
+
+  const result = await res.json();
+  if (!res.ok) {
+    throw new Error(result?.message || "Failed to fetch user wallet history");
+  }
+  return result;
+};
+
 export const adjustUserWallet = async (id, data) => {
   const res = await fetch(`${BASE_URL}/api/v1/admin/user/${id}/wallet/adjust`, {
     method: "POST",
