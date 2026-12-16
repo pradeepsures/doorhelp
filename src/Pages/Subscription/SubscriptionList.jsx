@@ -144,7 +144,7 @@ export default function SubscriptionList() {
                   setSearch(event.target.value);
                   setPage(1);
                 }}
-                placeholder="Search user or service..."
+                placeholder="Search subscription ID, user, or service..."
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0D877F] focus:outline-none text-sm bg-white"
               />
             </div>
@@ -204,7 +204,7 @@ export default function SubscriptionList() {
               <table className="min-w-full border-collapse">
                 <thead className="text-white text-sm uppercase">
                   <tr>
-                    {["Sr No", "User", "Service", "Frequency", "Start date", "Status", "Actions"].map((heading) => (
+                    {["Sr No", "Subscription ID", "User", "Service", "Frequency", "Start date", "Status", "Actions"].map((heading) => (
                       <th key={heading} className="px-5 py-4 text-left font-medium tracking-wider bg-theme-gradient-horizontal">
                         {heading}
                       </th>
@@ -219,6 +219,9 @@ export default function SubscriptionList() {
                       <tr key={subscription._id} className="border-b border-gray-100 hover:bg-gray-50">
                         <td className="px-5 py-4 text-sm font-medium text-gray-700">
                           {(page - 1) * 10 + index + 1}
+                        </td>
+                        <td className="px-5 py-4 text-sm font-mono text-gray-700 whitespace-nowrap">
+                          {subscription.subscriptionId || "N/A"}
                         </td>
                         <td className="px-5 py-4 text-sm">
                           <div className="font-semibold text-gray-800">{user.name || "Unnamed user"}</div>

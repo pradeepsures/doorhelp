@@ -99,6 +99,7 @@ export default function SubscriptionView() {
           </div>
 
           <div className="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <Detail label="Subscription ID">{subscription.subscriptionId}</Detail>
             <Detail label="Customer">{user.name}</Detail>
             <Detail label="Phone number">{user.phoneNumber}</Detail>
             <Detail label="Email">{user.email}</Detail>
