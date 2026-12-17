@@ -51,7 +51,7 @@ export const createBanner = async (formData) => {
   const result = await res.json();
   if (!res.ok) {
     throw new Error(result?.message || "Failed to create banner");
-  }
+  } 
   return result;
 };
 

@@ -134,7 +134,16 @@ export default function SubscriptionView() {
                 <Detail label="Pause history">
                   {subscription.pauseHistory.map((pause, index) => (
                     <span key={`${pause.pausedAt}-${index}`} className="block">
-                      {formatDateTime(pause.pausedAt)} – {pause.resumedAt ? `resumed ${formatDateTime(pause.resumedAt)}` : "currently paused"}
+                      Pause: {formatDateTime(pause.pauseStartDate || pause.pausedAt)}
+                      {" – "}
+                      {pause.pauseEndDate
+                        ? `Resume: ${formatDateTime(pause.pauseEndDate)}`
+                        : pause.resumedAt
+                          ? `resumed ${formatDateTime(pause.resumedAt)}`
+                          : "resume date not scheduled"}
+                      {pause.pauseEndDate && pause.resumedAt
+                        ? ` (resumed ${formatDateTime(pause.resumedAt)})`
+                        : ""}
                       {pause.reason ? ` (${pause.reason})` : ""}
                     </span>
                   ))}
