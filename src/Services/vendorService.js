@@ -39,6 +39,25 @@ export const getVendorById = async (id) => {
   return result;
 };
 
+export const getVendorAttendanceHistory = async (id, page = 1, limit = 10) => {
+  const params = new URLSearchParams({ page, limit });
+  const res = await fetch(
+    `${BASE_URL}/api/v1/admin/vendor/${id}/attendance?${params.toString()}`,
+    {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${getToken()}`,
+      },
+    },
+  );
+
+  const result = await res.json();
+  if (!res.ok) {
+    throw new Error(result?.message || "Failed to fetch vendor attendance");
+  }
+  return result;
+};
+
 export const getVendorCurrentLocation = async (id) => {
   const res = await fetch(`${BASE_URL}/api/v1/admin/vendor/${id}/location`, {
     method: "GET",

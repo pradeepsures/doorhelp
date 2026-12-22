@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate, useLocation, Link } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
 import { 
   ArrowLeft, 
   CheckCircle2, 
@@ -22,13 +22,34 @@ import {
   Maximize2,
   Download
 } from "lucide-react";
-import { getVendorById, getVendorCurrentLocation, approveVendor, rejectVendor } from "../../Services/vendorService";
+import {
+  getVendorById,
+  getVendorAttendanceHistory,
+  getVendorCurrentLocation,
+  approveVendor,
+  rejectVendor,
+} from "../../Services/vendorService";
 import VendorLocationMap from "../../compoents/VendorLocationMap";
-import { formatDate } from "../../utils/dateFormatter";
+// import { formatDate } from "../../utils/dateFormatter";
 import { formatStatus } from "../../utils/stringFormatter";
 import toast from "react-hot-toast";
 
 const BASE_URL = import.meta.env.VITE_BASE_URL || "http://localhost:3000";
+
+const formatAttendanceTime = (value) => value
+  ? new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date(value))
+  : "Not punched out";
+
+const formatAttendanceDuration = (minutes) => {
+  const safeMinutes = Math.max(0, Number(minutes) || 0);
+  const hours = Math.floor(safeMinutes / 60);
+  const remainingMinutes = safeMinutes % 60;
+  return `${hours}h ${remainingMinutes}m`;
+};
 
 export default function VendorView() {
   const { id } = useParams();
@@ -41,6 +62,14 @@ export default function VendorView() {
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [modalImage, setModalImage] = useState(null);
+  const [attendancePage, setAttendancePage] = useState(1);
+  const [attendanceLoading, setAttendanceLoading] = useState(false);
+  const [attendanceError, setAttendanceError] = useState("");
+  const [attendanceHistory, setAttendanceHistory] = useState({
+    data: [],
+    pagination: null,
+    summary: null,
+  });
   const profileLocation = vendor?.location;
   const trackedLocation = locationData?.currentLocation;
   const currentLocation = trackedLocation || profileLocation;
@@ -91,6 +120,7 @@ export default function VendorView() {
         locationAddress.formattedAddress ||
         ""
       : "";
+  const todayAttendance = vendor?.todayAttendance;
 
   const fetchVendor = useCallback(async (showLoading = true) => {
     try {
@@ -118,21 +148,40 @@ export default function VendorView() {
     }
   }, [id]);
 
+  const fetchAttendanceHistory = useCallback(async () => {
+    try {
+      setAttendanceLoading(true);
+      setAttendanceError("");
+      const res = await getVendorAttendanceHistory(id, attendancePage);
+      setAttendanceHistory(res.data);
+    } catch (error) {
+      console.error("Error fetching vendor attendance:", error);
+      setAttendanceError("Failed to load vendor attendance history");
+    } finally {
+      setAttendanceLoading(false);
+    }
+  }, [id, attendancePage]);
+
   useEffect(() => {
     fetchVendor();
     fetchCurrentLocation();
   }, [fetchVendor, fetchCurrentLocation]);
 
   useEffect(() => {
+    fetchAttendanceHistory();
+  }, [fetchAttendanceHistory]);
+
+  useEffect(() => {
     const refreshVendorProfile = () => {
       if (document.visibilityState === "visible") {
         fetchVendor(false);
+        fetchAttendanceHistory();
       }
     };
 
     const intervalId = window.setInterval(refreshVendorProfile, 30000);
     return () => window.clearInterval(intervalId);
-  }, [fetchVendor]);
+  }, [fetchVendor, fetchAttendanceHistory]);
 
   const handleApprove = async () => {
     try {
@@ -421,6 +470,117 @@ export default function VendorView() {
                     <div className="text-sm font-semibold text-gray-800 leading-snug">{vendor.address}</div>
                   </div>
                 )}
+
+                <div>
+                  <div className="text-xs text-gray-500 font-bold uppercase mb-1">Attendance Date</div>
+                  <div className="text-sm font-semibold text-gray-800">
+                    {todayAttendance?.attendanceDate || "No attendance today"}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="text-xs text-gray-500 font-bold uppercase mb-1">Punch In</div>
+                  <div className="text-sm font-semibold text-gray-800">
+                    {todayAttendance ? formatAttendanceTime(todayAttendance.punchInAt) : "—"}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="text-xs text-gray-500 font-bold uppercase mb-1">Punch Out</div>
+                  <div className="text-sm font-semibold text-gray-800">
+                    {todayAttendance?.punchOutAt
+                      ? formatAttendanceTime(todayAttendance.punchOutAt)
+                      : todayAttendance
+                        ? "Not punched out"
+                        : "—"}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="text-xs text-gray-500 font-bold uppercase mb-1">Total Available Time</div>
+                  <div className="text-sm font-semibold text-gray-800">
+                    {todayAttendance
+                      ? `${formatAttendanceDuration(todayAttendance.totalDurationMinutes)}${
+                          todayAttendance.status === "IN_PROGRESS" ? " (in progress)" : ""
+                        }`
+                      : "—"}
+                  </div>
+                </div>
+
+                <div className="sm:col-span-2 md:col-span-3 mt-3 border-t border-slate-100 pt-4">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sm font-bold text-gray-900">Daily Attendance History</h3>
+                    <div className="text-sm font-semibold text-[#0D877F]">
+                      All-time work: {attendanceHistory.summary?.totalWorkTime || "0h 0m"}
+                    </div>
+                  </div>
+
+                  {attendanceLoading && attendanceHistory.data.length === 0 ? (
+                    <p className="text-sm text-gray-500">Loading attendance history...</p>
+                  ) : attendanceError ? (
+                    <p className="text-sm text-red-600">{attendanceError}</p>
+                  ) : attendanceHistory.data.length === 0 ? (
+                    <p className="text-sm text-gray-500">No attendance history available.</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {attendanceHistory.data.map((record) => (
+                        <div
+                          key={record._id}
+                          className="grid grid-cols-2 gap-3 rounded-lg border border-slate-100 bg-slate-50 p-3 text-sm md:grid-cols-4"
+                        >
+                          <div>
+                            <div className="text-xs font-bold uppercase text-gray-500">Date</div>
+                            <div className="font-semibold text-gray-800">{record.attendanceDate}</div>
+                          </div>
+                          <div>
+                            <div className="text-xs font-bold uppercase text-gray-500">Punch In</div>
+                            <div className="font-semibold text-gray-800">
+                              {formatAttendanceTime(record.punchInAt)}
+                            </div>
+                          </div>
+                          <div>
+                            <div className="text-xs font-bold uppercase text-gray-500">Punch Out</div>
+                            <div className="font-semibold text-gray-800">
+                              {record.punchOutAt
+                                ? formatAttendanceTime(record.punchOutAt)
+                                : "Not punched out"}
+                            </div>
+                          </div>
+                          <div>
+                            <div className="text-xs font-bold uppercase text-gray-500">Worked</div>
+                            <div className="font-semibold text-gray-800">
+                              {formatAttendanceDuration(record.totalDurationMinutes)}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {attendanceHistory.pagination?.totalPages > 1 && (
+                    <div className="mt-3 flex items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        disabled={!attendanceHistory.pagination.hasPrevPage}
+                        onClick={() => setAttendancePage((page) => page - 1)}
+                        className="rounded border px-3 py-1 text-sm disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        Previous
+                      </button>
+                      <span className="text-xs text-gray-500">
+                        Page {attendanceHistory.pagination.page} of {attendanceHistory.pagination.totalPages}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={!attendanceHistory.pagination.hasNextPage}
+                        onClick={() => setAttendancePage((page) => page + 1)}
+                        className="rounded border px-3 py-1 text-sm disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        Next
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
 
