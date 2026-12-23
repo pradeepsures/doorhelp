@@ -472,42 +472,42 @@ export default function VendorView() {
                 )}
 
                 <div>
-                  <div className="text-xs text-gray-500 font-bold uppercase mb-1">Attendance Date</div>
+                  {/* <div className="text-xs text-gray-500 font-bold uppercase mb-1">Attendance Date</div>
                   <div className="text-sm font-semibold text-gray-800">
                     {todayAttendance?.attendanceDate || "No attendance today"}
-                  </div>
+                  </div> */}
                 </div>
 
                 <div>
-                  <div className="text-xs text-gray-500 font-bold uppercase mb-1">Punch In</div>
+                  {/* <div className="text-xs text-gray-500 font-bold uppercase mb-1">Punch In</div>
                   <div className="text-sm font-semibold text-gray-800">
                     {todayAttendance ? formatAttendanceTime(todayAttendance.punchInAt) : "—"}
-                  </div>
+                  </div> */}
                 </div>
 
                 <div>
-                  <div className="text-xs text-gray-500 font-bold uppercase mb-1">Punch Out</div>
+                  {/* <div className="text-xs text-gray-500 font-bold uppercase mb-1">Punch Out</div>
                   <div className="text-sm font-semibold text-gray-800">
                     {todayAttendance?.punchOutAt
                       ? formatAttendanceTime(todayAttendance.punchOutAt)
                       : todayAttendance
                         ? "Not punched out"
                         : "—"}
-                  </div>
+                  </div> */}
                 </div>
 
                 <div>
-                  <div className="text-xs text-gray-500 font-bold uppercase mb-1">Total Available Time</div>
+                  {/* <div className="text-xs text-gray-500 font-bold uppercase mb-1">Total Available Time</div>
                   <div className="text-sm font-semibold text-gray-800">
                     {todayAttendance
                       ? `${formatAttendanceDuration(todayAttendance.totalDurationMinutes)}${
                           todayAttendance.status === "IN_PROGRESS" ? " (in progress)" : ""
                         }`
                       : "—"}
-                  </div>
+                  </div> */}
                 </div>
 
-                <div className="sm:col-span-2 md:col-span-3 mt-3 border-t border-slate-100 pt-4">
+                {/* <div className="sm:col-span-2 md:col-span-3 mt-3 border-t border-slate-100 pt-4">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <h3 className="text-sm font-bold text-gray-900">Daily Attendance History</h3>
                     <div className="text-sm font-semibold text-[#0D877F]">
@@ -580,7 +580,7 @@ export default function VendorView() {
                       </button>
                     </div>
                   )}
-                </div>
+                </div> */}
               </div>
             </div>
 
