@@ -51,6 +51,15 @@ const formatAttendanceDuration = (minutes) => {
   return `${hours}h ${remainingMinutes}m`;
 };
 
+const formatAttendanceMonth = (month) => {
+  const [year, monthNumber] = month.split("-").map(Number);
+  return new Intl.DateTimeFormat("en-IN", {
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Kolkata",
+  }).format(new Date(Date.UTC(year, monthNumber - 1, 1)));
+};
+
 export default function VendorView() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -63,6 +72,7 @@ export default function VendorView() {
   const [actionLoading, setActionLoading] = useState(false);
   const [modalImage, setModalImage] = useState(null);
   const [attendancePage, setAttendancePage] = useState(1);
+  const [attendanceHistoryOpen, setAttendanceHistoryOpen] = useState(false);
   const [attendanceLoading, setAttendanceLoading] = useState(false);
   const [attendanceError, setAttendanceError] = useState("");
   const [attendanceHistory, setAttendanceHistory] = useState({
@@ -152,7 +162,7 @@ export default function VendorView() {
     try {
       setAttendanceLoading(true);
       setAttendanceError("");
-      const res = await getVendorAttendanceHistory(id, attendancePage);
+      const res = await getVendorAttendanceHistory(id, attendancePage, 3);
       setAttendanceHistory(res.data);
     } catch (error) {
       console.error("Error fetching vendor attendance:", error);
@@ -472,56 +482,85 @@ export default function VendorView() {
                 )}
 
                 <div>
-                  {/* <div className="text-xs text-gray-500 font-bold uppercase mb-1">Attendance Date</div>
+                  <div className="text-xs text-gray-500 font-bold uppercase mb-1">Attendance Date</div>
                   <div className="text-sm font-semibold text-gray-800">
                     {todayAttendance?.attendanceDate || "No attendance today"}
-                  </div> */}
+                  </div>
                 </div>
 
                 <div>
-                  {/* <div className="text-xs text-gray-500 font-bold uppercase mb-1">Punch In</div>
+                  <div className="text-xs text-gray-500 font-bold uppercase mb-1">Punch In</div>
                   <div className="text-sm font-semibold text-gray-800">
                     {todayAttendance ? formatAttendanceTime(todayAttendance.punchInAt) : "—"}
-                  </div> */}
+                  </div>
                 </div>
 
                 <div>
-                  {/* <div className="text-xs text-gray-500 font-bold uppercase mb-1">Punch Out</div>
+                  <div className="text-xs text-gray-500 font-bold uppercase mb-1">Punch Out</div>
                   <div className="text-sm font-semibold text-gray-800">
                     {todayAttendance?.punchOutAt
                       ? formatAttendanceTime(todayAttendance.punchOutAt)
                       : todayAttendance
                         ? "Not punched out"
                         : "—"}
-                  </div> */}
+                  </div>
                 </div>
 
                 <div>
-                  {/* <div className="text-xs text-gray-500 font-bold uppercase mb-1">Total Available Time</div>
+                  <div className="text-xs text-gray-500 font-bold uppercase mb-1">Total Available Time</div>
                   <div className="text-sm font-semibold text-gray-800">
                     {todayAttendance
                       ? `${formatAttendanceDuration(todayAttendance.totalDurationMinutes)}${
                           todayAttendance.status === "IN_PROGRESS" ? " (in progress)" : ""
                         }`
                       : "—"}
-                  </div> */}
+                  </div>
                 </div>
 
-                {/* <div className="sm:col-span-2 md:col-span-3 mt-3 border-t border-slate-100 pt-4">
+                <div className="sm:col-span-2 md:col-span-3 mt-3 border-t border-slate-100 pt-4">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="text-sm font-bold text-gray-900">Daily Attendance History</h3>
+                    <button
+                      type="button"
+                      aria-expanded={attendanceHistoryOpen}
+                      onClick={() => setAttendanceHistoryOpen((open) => !open)}
+                      className="flex items-center gap-2 text-sm font-bold text-gray-900"
+                    >
+                      <ChevronRight
+                        size={15}
+                        className={`transition-transform ${attendanceHistoryOpen ? "rotate-90" : ""}`}
+                      />
+                      Daily Attendance History (last 30 days)
+                    </button>
                     <div className="text-sm font-semibold text-[#0D877F]">
                       All-time work: {attendanceHistory.summary?.totalWorkTime || "0h 0m"}
                     </div>
                   </div>
 
-                  {attendanceLoading && attendanceHistory.data.length === 0 ? (
+                  {attendanceHistoryOpen && attendanceHistory.monthlySummary?.length > 0 && (
+                    <div className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                      {attendanceHistory.monthlySummary.map((month) => (
+                        <div
+                          key={month.month}
+                          className="rounded-lg border border-[#0D877F]/15 bg-[#0D877F]/5 p-3"
+                        >
+                          <div className="text-xs font-bold uppercase text-gray-500">
+                            {formatAttendanceMonth(month.month)}
+                          </div>
+                          <div className="mt-1 text-sm font-semibold text-gray-800">
+                            {month.totalWorkTime} ({month.totalHours} hours)
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {attendanceHistoryOpen && attendanceLoading && attendanceHistory.data.length === 0 ? (
                     <p className="text-sm text-gray-500">Loading attendance history...</p>
-                  ) : attendanceError ? (
+                  ) : attendanceHistoryOpen && attendanceError ? (
                     <p className="text-sm text-red-600">{attendanceError}</p>
-                  ) : attendanceHistory.data.length === 0 ? (
+                  ) : attendanceHistoryOpen && attendanceHistory.data.length === 0 ? (
                     <p className="text-sm text-gray-500">No attendance history available.</p>
-                  ) : (
+                  ) : attendanceHistoryOpen ? (
                     <div className="space-y-2">
                       {attendanceHistory.data.map((record) => (
                         <div
@@ -555,9 +594,9 @@ export default function VendorView() {
                         </div>
                       ))}
                     </div>
-                  )}
+                  ) : null}
 
-                  {attendanceHistory.pagination?.totalPages > 1 && (
+                  {attendanceHistoryOpen && attendanceHistory.pagination?.totalPages > 1 && (
                     <div className="mt-3 flex items-center justify-end gap-2">
                       <button
                         type="button"
@@ -580,7 +619,7 @@ export default function VendorView() {
                       </button>
                     </div>
                   )}
-                </div> */}
+                </div>
               </div>
             </div>
 

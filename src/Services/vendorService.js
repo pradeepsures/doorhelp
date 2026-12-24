@@ -39,7 +39,7 @@ export const getVendorById = async (id) => {
   return result;
 };
 
-export const getVendorAttendanceHistory = async (id, page = 1, limit = 10) => {
+export const getVendorAttendanceHistory = async (id, page = 1, limit = 3) => {
   const params = new URLSearchParams({ page, limit });
   const res = await fetch(
     `${BASE_URL}/api/v1/admin/vendor/${id}/attendance?${params.toString()}`,
