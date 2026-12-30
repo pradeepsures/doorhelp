@@ -50,6 +50,9 @@ import DeleteAccountPublic from "./Pages/Public/DeleteAccountPublic";
 import AppVersionList from "./Pages/AppVersion/AppVersionList";
 import AppVersionForm from "./Pages/AppVersion/AppVersionForm";
 import DashboardImage from "./Pages/Settings/DashboardImage";
+import AttendanceAddressPage from "./Pages/Settings/AttendanceAddressPage";
+import ShiftTimeSettings from "./Pages/Settings/ShiftTimeSettings";
+import SubscriptionSetting from "./Pages/Settings/SubscriptionSetting";
 
 const router = createBrowserRouter([
   {
@@ -126,6 +129,9 @@ const router = createBrowserRouter([
       { path: "app-version/create", element: <AppVersionForm /> },
       { path: "app-version/edit/:id", element: <AppVersionForm /> },
       { path: "dashboard-image", element: <DashboardImage /> },
+      { path: "attendance-address", element: <AttendanceAddressPage /> },
+      { path: "shift-time", element: <ShiftTimeSettings /> },
+      { path: "subscription-shift-price", element: <SubscriptionSetting /> },
     ],
   },
   {

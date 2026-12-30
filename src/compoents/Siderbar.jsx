@@ -51,6 +51,9 @@ const Sidebar = ({ open, setOpen }) => {
         { name: "Refer & Earn", link: "/home/refer-and-earn" },
         { name: "App Version", link: "/home/app-version" },
         { name: "Dashboard Image", link: "/home/dashboard-image" },
+        { name: "Attendance Address", link: "/home/attendance-address" },
+        { name: "Shift Time", link: "/home/shift-time" },
+        // { name: "Subscription Shift Price", link: "/home/subscription-shift-price" },
       ],
     },
 

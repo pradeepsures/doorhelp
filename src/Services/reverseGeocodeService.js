@@ -1,5 +1,7 @@
 const NOMINATIM_URL =
   import.meta.env.VITE_NOMINATIM_URL || "https://nominatim.openstreetmap.org/reverse";
+const NOMINATIM_SEARCH_URL =
+  import.meta.env.VITE_NOMINATIM_SEARCH_URL || "https://nominatim.openstreetmap.org/search";
 const CACHE_STORAGE_KEY = "doorhelp:nominatim-cache:v3";
 const LAST_REQUEST_KEY = "doorhelp:nominatim-last-request";
 const CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -235,4 +237,65 @@ export const reverseGeocode = (latitude, longitude) => {
 
   inFlightRequests.set(key, request);
   return request;
+};
+
+export const searchLocalPlaces = (query, { signal } = {}) => {
+  const normalizedQuery = String(query || "").trim();
+  if (normalizedQuery.length < 3) {
+    return Promise.resolve([]);
+  }
+
+  const url = new URL(NOMINATIM_SEARCH_URL);
+  url.searchParams.set("format", "jsonv2");
+  url.searchParams.set("addressdetails", "1");
+  url.searchParams.set("limit", "8");
+  url.searchParams.set("countrycodes", "in");
+  url.searchParams.set("viewbox", "76.70,28.95,77.70,28.30");
+  url.searchParams.set("bounded", "1");
+  url.searchParams.set("q", normalizedQuery);
+
+  return withRequestLimit(async () => {
+    const response = await fetch(url, {
+      signal,
+      referrerPolicy: "origin",
+      headers: {
+        Accept: "application/json",
+        "Accept-Language": typeof navigator !== "undefined"
+          ? navigator.languages?.join(",") || navigator.language || "en"
+          : "en",
+      },
+    });
+
+    if (!response.ok) {
+      if (response.status === 429) {
+        throw new Error("Place search is rate-limited. Please try again later.");
+      }
+      throw new Error(`Place search failed (HTTP ${response.status}).`);
+    }
+
+    const results = await response.json();
+    if (!Array.isArray(results)) {
+      throw new Error("Place search returned an invalid response.");
+    }
+
+    return results
+      .filter((result) => {
+        const latitude = Number(result.lat);
+        const longitude = Number(result.lon);
+        return (
+          result.display_name &&
+          Number.isFinite(latitude) &&
+          latitude >= -90 &&
+          latitude <= 90 &&
+          Number.isFinite(longitude) &&
+          longitude >= -180 &&
+          longitude <= 180
+        );
+      })
+      .map((result) => ({
+        displayName: result.display_name,
+        latitude: Number(result.lat),
+        longitude: Number(result.lon),
+      }));
+  });
 };
