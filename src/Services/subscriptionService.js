@@ -48,3 +48,31 @@ export const deleteSubscription = async (id) => {
   }
   return result;
 };
+
+// Get all subscriptions with filters and pagination
+export const getSubscriptionsNew = async (params = {}) => {
+  const queryString = new URLSearchParams(params).toString();
+
+  const url = `${BASE_URL}/api/v1/admin/subscriptions-new${
+    queryString ? `?${queryString}` : ""
+  }`;
+
+  const res = await fetch(url, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${getToken()}`,
+    },
+  });
+
+  const result = await res.json();
+
+  if (!res.ok) {
+    throw new Error(
+      result?.error?.message ||
+      result?.message ||
+      "Failed to fetch new subscriptions"
+    );
+  }
+
+  return result;
+};
